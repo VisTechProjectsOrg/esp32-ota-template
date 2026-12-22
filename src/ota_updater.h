@@ -1,9 +1,9 @@
 #pragma once
 #include <ESPAsyncWebServer.h>
 
-extern bool otaPageActive;
-extern bool shouldReboot;
-extern unsigned long rebootTime;
+extern volatile bool otaPageActive;
+extern volatile bool shouldReboot;
+extern volatile unsigned long rebootTime;
 
 void setupOTA(AsyncWebServer &server);
 void handleFirmwareUpdate(AsyncWebServerRequest *request);

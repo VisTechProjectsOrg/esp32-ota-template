@@ -9,6 +9,10 @@ A reusable Over-The-Air (OTA) firmware update system for ESP32 projects using Pl
 - Independent version tracking (firmware version in code, SPIFFS version in filesystem)
 - One-click updates from GitHub releases
 - Automatic version checking with update buttons
+- Waits for the restart after an update, then offers the home page or the update page
+- An interrupted upload is cleaned up, so it never blocks the next update
+- Release builds keep the network a board already has saved
+- Optional bar on your main page when GitHub has newer firmware (`data/update_notice.js`)
 - GitHub Actions workflow for automated builds and releases
 
 ## Screenshots
@@ -145,7 +149,25 @@ This separation allows independent version tracking. After a firmware update, th
    - **Gray**: Already up-to-date
    - **Orange**: Waiting (SPIFFS waits for firmware update)
 5. User clicks button to download and install update
-6. Device reboots after successful update
+6. Device reboots about 3 s after a successful update; the page asks `/get_config` every
+   2 s until the device answers, then offers **Home page** or **Back to updates** (for the
+   SPIFFS update that follows a firmware update). After 60 s with no answer it says so.
+
+### WiFi Across Updates
+
+A release is built by CI without your credentials, so on its own it would come up with
+the placeholders in `main.cpp`. To avoid that, a build flashed from your own machine saves
+its network in the board's settings (Preferences), and the CI build - flagged
+`RELEASE_BUILD` in the workflow - uses that saved network instead. A board with nothing
+saved falls back to the build's own values. Keep `PLATFORMIO_BUILD_FLAGS` at the job level:
+PlatformIO wipes the build folder when a later step's flags differ, deleting the firmware.
+
+### New Firmware Notice (optional)
+
+On your main page, include `ota_config.js` and then `update_notice.js`. A few seconds
+after load, and hourly, the browser compares GitHub's `version.json` with `/get_config`
+and shows a bar under your `<header>` (or the element marked `data-update-anchor`) with an
+**Update** link. It only offers newer versions and stays silent without internet.
 
 ### GitHub Workflow
 
@@ -172,6 +194,7 @@ On tag push (v*):
 | `data/index_firmware_update.html` | OTA web page |
 | `data/script_firmware_update.js` | OTA JavaScript logic |
 | `data/style_firmware_update.css` | OTA page styling |
+| `data/update_notice.js` | Optional "new firmware" bar for your main page |
 | `build-release.yml` | GitHub Actions workflow |
 
 ## Dependencies

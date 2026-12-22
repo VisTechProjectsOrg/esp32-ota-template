@@ -11,6 +11,10 @@ permissions:
 env:
   # Update this path if PlatformIO is installed elsewhere on your runner
   PIO_PATH: C:/Python314/Scripts/pio.exe
+  # RELEASE_BUILD: the binary uses the network a board already has saved (see main.cpp).
+  # Set for the whole job: PlatformIO wipes the build folder when a later step's flags
+  # differ, which would delete the firmware before it is published.
+  PLATFORMIO_BUILD_FLAGS: -DRELEASE_BUILD
 
 jobs:
   build:

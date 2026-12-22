@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (xhr.status === 200 && xhr.responseText === "OK") {
                 progressBar.style.width = "100%";
-                showModal("success", "Update Successful", "Your device is now rebooting.");
+                waitForRestart();
             } else {
                 statusText.textContent = "OTA update failed. Please try again.";
                 progressBar.style.width = "0%";
@@ -120,22 +120,63 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
-    function showModal(type, title, message) {
+    // One popup at a time. buttons: [{label, href, primary}] - every button leads somewhere.
+    function showModal(type, title, message, buttons) {
+        document.querySelectorAll(".modal-backdrop.live").forEach((b) => b.remove());
         const backdrop = document.createElement("div");
-        backdrop.classList.add("modal-backdrop");
-        document.body.append(backdrop);
-
+        backdrop.classList.add("modal-backdrop", "live");
         const modal = document.createElement("div");
         modal.classList.add("modal-box", type);
-        modal.innerHTML = `<h3>${title}</h3><p>${message}</p><button>OK</button>`;
-
-        backdrop.append(modal);
-        backdrop.style.display = "flex";
-
-        modal.querySelector("button").addEventListener("click", () => {
-            backdrop.remove();
-            if (type === "success") window.location.reload(true);
+        const h = document.createElement("h3");
+        h.textContent = title;
+        const p = document.createElement("p");
+        p.textContent = message;
+        modal.append(h, p);
+        if (type === "waiting") {
+            const spin = document.createElement("div");
+            spin.className = "spinner";
+            modal.append(spin);
+        }
+        (buttons || []).forEach((b) => {
+            const a = document.createElement("a");
+            a.className = "modal-btn" + (b.primary ? " primary" : "");
+            a.href = b.href;
+            a.textContent = b.label;
+            modal.append(a);
         });
+        backdrop.append(modal);
+        document.body.append(backdrop);
+        const first = modal.querySelector("a");
+        if (first) first.focus();
+    }
+
+    // The board restarts about 3 s after it accepts an update. Wait it out, then ask every
+    // 2 s until it answers again, and say so once it does.
+    function waitForRestart() {
+        showModal("waiting", "Restarting the device...", "This usually takes 5 to 10 seconds.");
+        const started = Date.now();
+        const nav = [{ label: "Home page", href: "/", primary: true }, { label: "Back to updates", href: "/update_firmware" }];
+
+        function ask() {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 1800);
+            fetch("/get_config", { cache: "no-store", signal: ctl.signal })
+                .then((r) => (r.ok ? r.json() : Promise.reject()))
+                .then((c) => {
+                    showModal("success", "Update successful",
+                        "The device is back, running firmware " + c.version_firmware + " with SPIFFS " + c.version_spiffs + ".", nav);
+                })
+                .catch(() => {
+                    if (Date.now() - started > 60000) {
+                        showModal("error", "The device has not come back yet",
+                            "It may still be starting, or it came up on a different network.", nav);
+                    } else {
+                        setTimeout(ask, 2000);
+                    }
+                })
+                .finally(() => clearTimeout(timer));
+        }
+        setTimeout(ask, 5000);
     }
 
     // Fetch current device versions and compare with GitHub
