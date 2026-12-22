@@ -15,7 +15,7 @@ A PlatformIO library for ESP32 projects on ESPAsyncWebServer. Add it to `lib_dep
 
 The optional "new firmware" bar on a project's own page:
 
-![New firmware bar](images/notice_bar.png)
+![New firmware bar](images/notice_bar_board.png)
 
 An important release also opens a dialog with its note, and once more on the board's page after the board has updated:
 
