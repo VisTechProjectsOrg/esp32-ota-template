@@ -25,6 +25,10 @@ A reusable Over-The-Air (OTA) firmware update system for ESP32 projects using Pl
 |--------------------|
 | ![SPIFFS Update](images/ota_spiffs_update.png) |
 
+| Restarting After an Update | Update Successful |
+|----------------------------|-------------------|
+| ![Restarting](images/ota_restarting.png) | ![Update Successful](images/ota_update_successful.png) |
+
 ## Quick Start
 
 ### 1. Copy Files to Your Project
