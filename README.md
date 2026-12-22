@@ -83,6 +83,8 @@ Tag and push (`git tag v1.2.3 && git push origin v1.2.3`): the workflow builds w
 
 ### 4. Optional: the "new firmware" bar
 
+The ESP32 counterpart of the web apps' reload bar in [version-banner-example](https://github.com/VisTechProjectsOrg/version-banner-example): same placement and id, offering a firmware update instead of a reload.
+
 ```html
 <script src="/ota/notice.js"></script>
 ```
