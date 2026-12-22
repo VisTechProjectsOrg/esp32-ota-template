@@ -144,20 +144,21 @@
                 const important = latest.important; // {firmware, note} of the newest important release
                 const seen = localStorage.getItem(seenKey);
                 localStorage.setItem(seenKey, board.firmware);
+                const pageBar = document.getElementById('version-update-banner');
+                const pageLabel = (pageBar && pageBar.getAttribute('data-update-label')) || 'Firmware';
                 if (important && board.firmware !== 'dev') {
                     if (isNewer(important.firmware, board.firmware)) {
-                        showDialog('Firmware ' + latest.firmware + ' is available.', important.note,
+                        showDialog(pageLabel + ' ' + latest.firmware + ' is available.', important.note,
                             [{ label: 'Later' }, { label: 'Update', href: '/update_firmware', primary: true }]);
                     } else if (seen && seen !== board.firmware && seen !== 'dev' && isNewer(important.firmware, seen)) {
-                        showDialog('Updated to firmware ' + board.firmware + '.', important.note,
+                        showDialog('Updated to ' + pageLabel.toLowerCase() + ' ' + board.firmware + '.', important.note,
                             [{ label: 'OK', primary: true }]);
                     }
                 }
                 if (!isNewer(latest.firmware, board.firmware)) return;
-                const bar = document.getElementById('version-update-banner') || plainBar();
-                const label = bar.getAttribute('data-update-label') || 'Firmware';
+                const bar = pageBar || plainBar();
                 const text = bar.querySelector('[data-update-text]');
-                if (text) text.textContent = label + ' ' + latest.firmware + ' is available.';
+                if (text) text.textContent = pageLabel + ' ' + latest.firmware + ' is available.';
                 bar.classList.add('shown');
                 document.querySelectorAll('[data-update-button]').forEach((b) => b.classList.add('update-available'));
             })
