@@ -1,0 +1,120 @@
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    background: #f8f8f8;
+}
+
+.container {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+h2 { margin-top: 0; color: #333; }
+#versionInfo { color: #444; }
+
+.upload-area {
+    border: 2px dashed #999;
+    border-radius: 10px;
+    padding: 30px 20px;
+    margin: 20px 0 10px;
+    color: #444;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.upload-area.dragover { background-color: #eef; border-color: #0078d7; }
+#file_input { display: none; }
+#status { font-weight: bold; color: #333; margin-top: 12px; min-height: 1.3em; }
+
+.progress-container {
+    width: 100%;
+    height: 16px;
+    background-color: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+    display: none;
+}
+
+.progress-bar { height: 100%; width: 0%; background-color: #4caf50; transition: width 0.3s ease; }
+.progress-bar.error { background-color: #f44336; }
+
+#githubUpdate {
+    margin: 6px 0 4px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #aaa;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: not-allowed;
+    transition: filter 0.15s ease;
+}
+
+#githubUpdate.update-available { background-color: #2e7d32; cursor: pointer; }
+#githubUpdate.error { background-color: #d9534f; }
+@media (hover: hover) { #githubUpdate.update-available:hover { filter: brightness(1.1); } }
+
+.back { margin: 18px 0 0; font-size: 0.95rem; }
+.back a { color: #0067b8; }
+
+/* ---- restart / result popup ---- */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9998;
+}
+
+.modal-box {
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: large;
+    max-width: 340px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-box h3 { margin: 0 0 10px; color: #2e7d32; }
+.modal-box.error h3 { color: #d9534f; }
+.modal-box.waiting h3 { color: #1f2937; }
+.modal-box p { margin: 0 0 18px; color: #040404; }
+
+.spinner {
+    width: 34px; height: 34px; margin: 0 auto 6px;
+    border: 4px solid #d6dbe3; border-top-color: #2e7d32; border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+.modal-btn {
+    display: inline-block; margin: 6px; padding: 10px 18px; border-radius: 10px;
+    border: 1px solid #c9ced6; color: #1f2937; background: #f3f4f6;
+    text-decoration: none; font-weight: 600; transition: filter 0.15s ease;
+}
+
+.modal-btn.primary { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+@media (hover: hover) { .modal-btn:hover { filter: brightness(0.94); } }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,110 @@
+# Shared firmware release for projects using OtaUpdates. Call it from a project:
+#
+#   name: Release
+#   on:
+#     push:
+#       tags: ['v*']
+#   jobs:
+#     release:
+#       uses: VisTechProjectsOrg/esp32-ota-template/.github/workflows/release.yml@v1
+#       permissions:
+#         contents: write
+#       with:
+#         config-template: src/config.example.h   # optional, copied to config-file
+#         config-file: src/config.h
+#
+# It builds one firmware.bin (pages included) with the tag as its version, publishes a
+# GitHub release, and puts the firmware plus version.json on the firmware_prod branch,
+# where the boards' update page looks.
+
+name: Firmware release
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        type: string
+        default: self-hosted
+      pio-path:
+        type: string
+        default: C:/Python314/Scripts/pio.exe
+      environment:
+        type: string
+        default: esp32dev
+      config-template:
+        type: string
+        default: ''
+      config-file:
+        type: string
+        default: ''
+
+jobs:
+  release:
+    runs-on: ${{ inputs.runs-on }}
+    permissions:
+      contents: write
+    env:
+      # The binary keeps the network a board already has saved (OtaUpdates::chooseNetwork).
+      # Set for the whole job: PlatformIO wipes the build folder when a later step's flags differ.
+      PLATFORMIO_BUILD_FLAGS: -DRELEASE_BUILD
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Version from the tag
+        id: version
+        shell: powershell
+        run: |
+          $VERSION = "${{ github.ref_name }}".TrimStart('v')
+          echo "version=$VERSION" >> $env:GITHUB_OUTPUT
+          echo "Building version: $VERSION"
+
+      # A project's real config holds credentials and is not in the repo; build from its template.
+      - name: Config from its template
+        if: ${{ inputs.config-template != '' }}
+        shell: powershell
+        run: Copy-Item "${{ inputs.config-template }}" "${{ inputs.config-file }}" -Force
+
+      - name: Build firmware (pages included)
+        shell: powershell
+        env:
+          OTA_FW_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          & "${{ inputs.pio-path }}" run -e ${{ inputs.environment }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item ".pio/build/${{ inputs.environment }}/firmware.bin" "firmware_v${{ steps.version.outputs.version }}.bin"
+
+      - name: Create release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: firmware_v${{ steps.version.outputs.version }}.bin
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to firmware_prod
+        shell: powershell
+        run: |
+          $temp = Join-Path $env:RUNNER_TEMP "ota_release"
+          New-Item -ItemType Directory -Force -Path $temp | Out-Null
+          Copy-Item ".pio/build/${{ inputs.environment }}/firmware.bin" "$temp/firmware.bin"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git reset --hard HEAD
+          git fetch origin
+          if (git ls-remote --heads origin firmware_prod) {
+            git checkout -B firmware_prod origin/firmware_prod
+          } else {
+            git checkout --orphan firmware_prod
+            git rm -rf --quiet . 2>$null
+          }
+
+          New-Item -ItemType Directory -Force -Path "build" | Out-Null
+          Copy-Item "$temp/firmware.bin" "build/firmware.bin"
+          if (Test-Path "build/spiffs.bin") { git rm --quiet "build/spiffs.bin" }   # one-file releases from now on
+          @{ firmware = "${{ steps.version.outputs.version }}" } | ConvertTo-Json | Set-Content -Path "version.json"
+
+          git add build/firmware.bin version.json
+          git commit -m "Firmware ${{ steps.version.outputs.version }}"
+          git push origin firmware_prod

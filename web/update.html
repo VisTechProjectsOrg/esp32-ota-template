@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Firmware update</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232e7d32%27/%3E%3Cpath d=%27M16 24V9M9 15l7-7 7 7%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/ota/update.css">
+  <script src="/ota/update.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Firmware update</h2>
+    <p id="versionInfo">Checking version...</p>
+
+    <button id="githubUpdate" disabled>Checking GitHub...</button>
+
+    <div class="upload-area" id="drop-area">
+      <p>Or drag &amp; drop a firmware <strong><code>.bin</code></strong> here<br>or <strong>click to browse</strong></p>
+    </div>
+    <input type="file" id="file_input" accept=".bin">
+
+    <div class="progress-container" id="progress_container">
+      <div class="progress-bar" id="progress_bar"></div>
+    </div>
+    <div id="status"></div>
+
+    <p class="back"><a href="/">Back to the home page</a></p>
+  </div>
+</body>
+</html>
