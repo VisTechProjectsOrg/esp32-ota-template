@@ -16,6 +16,11 @@
 # It builds one firmware.bin (pages included) with the tag as its version, publishes a
 # GitHub release, and puts the firmware plus version.json on the firmware_prod branch,
 # where the boards' update page looks.
+#
+# An important release: tag with a message whose first line starts with "important:",
+#   git tag -a v1.3.0 -m "important: fixes the relay that could stay on"
+# The boards' pages then show a dialog with that note on top of the update bar. version.json
+# keeps the newest important release, so a board that skipped it still gets the dialog.
 
 name: Firmware release
 
@@ -89,6 +94,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
           Copy-Item ".pio/build/${{ inputs.environment }}/firmware.bin" "$temp/firmware.bin"
 
+          # Importance from the tag message. checkout leaves a plain tag, so fetch the real one.
+          $tag = "${{ github.ref_name }}"
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8   # git prints UTF-8; read the note as such
+          git fetch --quiet --force origin "refs/tags/${tag}:refs/tags/${tag}"
+          $note = $null
+          if ((git cat-file -t "refs/tags/$tag") -eq 'tag') {
+            $subject = git tag -l --format='%(contents:subject)' $tag
+            if ($subject -match '^\s*important:\s*(.*)$') { $note = $Matches[1].Trim() }
+          }
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git reset --hard HEAD
@@ -103,7 +118,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path "build" | Out-Null
           Copy-Item "$temp/firmware.bin" "build/firmware.bin"
           if (Test-Path "build/spiffs.bin") { git rm --quiet "build/spiffs.bin" }   # one-file releases from now on
-          @{ firmware = "${{ steps.version.outputs.version }}" } | ConvertTo-Json | Set-Content -Path "version.json"
+          $info = [ordered]@{ firmware = "${{ steps.version.outputs.version }}" }
+          if ($null -ne $note) {
+            $info.important = [ordered]@{ firmware = "${{ steps.version.outputs.version }}"; note = $note }
+            echo "Important release: $note"
+          } elseif (Test-Path "version.json") {
+            $previous = [IO.File]::ReadAllText((Join-Path (Get-Location) "version.json")) | ConvertFrom-Json
+            if ($previous.important) { $info.important = $previous.important }
+          }
+          # UTF-8 without a BOM: Set-Content would write the note in the ANSI code page
+          [IO.File]::WriteAllText((Join-Path (Get-Location) "version.json"), ($info | ConvertTo-Json))
 
           git add build/firmware.bin version.json
           git commit -m "Firmware ${{ steps.version.outputs.version }}"

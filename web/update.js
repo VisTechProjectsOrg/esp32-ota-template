@@ -147,7 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const timer = setTimeout(() => ctl.abort(), 1800);
             fetch('/ota/version', { cache: 'no-store', signal: ctl.signal })
                 .then((r) => (r.ok ? r.json() : Promise.reject()))
-                .then((v) => showModal('success', 'Update successful', 'The board is back, running firmware ' + v.firmware + '.', nav))
+                .then((v) => {
+                    // notice.js on the project's pages then knows this browser saw the update
+                    localStorage.setItem('otaSeenFirmware:' + location.host, v.firmware);
+                    showModal('success', 'Update successful', 'The board is back, running firmware ' + v.firmware + '.', nav);
+                })
                 .catch(() => {
                     if (Date.now() - started > 60000) {
                         showModal('error', 'The board has not come back yet',

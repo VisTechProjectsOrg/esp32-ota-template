@@ -17,6 +17,12 @@ The optional "new firmware" bar on a project's own page:
 
 ![New firmware bar](images/notice_bar.png)
 
+An important release also opens a dialog with its note, and once more on the board's page after the board has updated:
+
+| Important release available | After the board updated |
+|-----------------------------|-------------------------|
+| ![Important release](images/important_dialog.png) | ![Updated](images/updated_dialog.png) |
+
 For Flask web apps, the matching version banner and reload bar is
 [version-banner-example](https://github.com/VisTechProjectsOrg/version-banner-example).
 
@@ -105,6 +111,17 @@ A few seconds after load and then hourly, the browser compares the latest releas
 ```
 
 The script fills in `data-update-text` and adds the class `shown`; elements with `data-update-button` get the class `update-available`.
+
+### Important releases
+
+Tag with a message whose first line starts with `important:`:
+
+```bash
+git tag -a v1.3.0 -m "important: fixes the relay that could stay on after a power cut"
+git push origin v1.3.0
+```
+
+The workflow puts the note in `version.json` (`"important": {"firmware", "note"}`) and keeps it there through later normal releases, so a board that skips it still gets the dialog. Pages with `notice.js` then show a dialog with the note (**Later** / **Update**) on top of the bar, and once the board runs that release, a one-time "Updated to firmware 1.3.0." dialog for a browser that last saw it on an older version. Local builds (`dev`) get neither.
 
 ## API
 
