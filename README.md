@@ -34,7 +34,7 @@ For Flask web apps, the matching version banner and reload bar is
 lib_deps =
     ESP32Async/AsyncTCP@3.3.2
     ESP32Async/ESPAsyncWebServer@3.6.0
-    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.0.2
+    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.1.0
 
 ; Your web pages, built into the firmware and served from the root (web/index.html -> /index.html).
 custom_ota_web_dir = web
