@@ -13,6 +13,13 @@ A PlatformIO library for ESP32 projects on ESPAsyncWebServer. Add it to `lib_dep
 |-------------|-----------------|
 | ![Update page](images/update_page.png) | ![Update successful](images/update_successful.png) |
 
+The optional "new firmware" bar on a project's own page:
+
+![New firmware bar](images/notice_bar.png)
+
+For Flask web apps, the matching version banner and reload bar is
+[version-banner-example](https://github.com/VisTechProjectsOrg/version-banner-example).
+
 ## Add it to a project
 
 ### 1. platformio.ini
