@@ -1,6 +1,6 @@
 {
   "name": "OtaUpdates",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Drop-in firmware updates for ESP32 + ESPAsyncWebServer: an update page, one-file releases from GitHub with your web pages built into the firmware, and boards that keep their WiFi across updates.",
   "keywords": "ota, update, esp32, github, firmware",
   "repository": { "type": "git", "url": "https://github.com/VisTechProjectsOrg/esp32-ota-template.git" },

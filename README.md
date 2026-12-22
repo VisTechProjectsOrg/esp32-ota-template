@@ -21,7 +21,7 @@ A PlatformIO library for ESP32 projects on ESPAsyncWebServer. Add it to `lib_dep
 lib_deps =
     ESP32Async/AsyncTCP@3.3.2
     ESP32Async/ESPAsyncWebServer@3.6.0
-    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.0.1
+    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.0.2
 
 ; Your web pages, built into the firmware and served from the root (web/index.html -> /index.html).
 custom_ota_web_dir = web
@@ -116,7 +116,7 @@ The script fills in `data-update-text` and adds the class `shown`; elements with
 ## How it works
 
 - **Embedding**: `scripts/embed_web.py` runs before the library compiles (`library.json` `extraScript`). It gzips the library's `web/` (served under `/ota/`) and the project's `custom_ota_web_dir` (served from `/`) into `src/generated/ota_assets.cpp`, with the firmware version (`OTA_FW_VERSION` from the release workflow, else `dev`), the project name and the git commit and branch. It only rewrites the file when something changed.
-- **Caching**: every file is sent with an ETag of version + commit and `Cache-Control: no-cache`, so a browser keeps files and only re-downloads after an update.
+- **Caching**: every file is sent with `Cache-Control: no-cache` and an ETag that is a fingerprint of all embedded files, so a browser keeps files and re-downloads only when something actually changed, local rebuilds included.
 - **Updates**: only firmware (`U_FLASH`). The ESP32 writes it to the other app slot and switches only once it is complete and verified, so a failed update leaves the old firmware running. An upload cut off half way is aborted, so the next one can start without a reboot.
 - **WiFi**: the release workflow builds with `RELEASE_BUILD` and without anyone's credentials. `chooseNetwork` then uses what the board has saved in its Preferences (`wifi_mode`, `wifi_ssid`, `wifi_pass`); a local build saves its own network there. `PLATFORMIO_BUILD_FLAGS` is set for the whole job: PlatformIO wipes the build folder when a later step's flags differ.
 

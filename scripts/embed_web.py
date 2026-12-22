@@ -17,6 +17,7 @@
 Import("env")
 
 import gzip
+import hashlib
 import os
 import subprocess
 
@@ -100,6 +101,13 @@ def main():
     lines.append("const char *const otaProjectName = %s;" % c_string(project))
     lines.append("const char *const otaBuildCommit = %s;" % c_string(commit))
     lines.append("const char *const otaBuildBranch = %s;" % c_string(branch))
+    # Changes whenever any embedded file does, so a browser never keeps a stale copy
+    # (version + commit alone stay the same across local rebuilds).
+    digest = hashlib.sha1(version.encode())
+    for url, _, data, _ in assets:
+        digest.update(url.encode())
+        digest.update(data)
+    lines.append("const char *const otaContentHash = %s;" % c_string(digest.hexdigest()[:12]))
     text = "\n".join(lines) + "\n"
 
     os.makedirs(OUT_DIR, exist_ok=True)

@@ -20,3 +20,4 @@ extern const char *const otaFirmwareVersion; // "0.2.4" from a release, "dev" lo
 extern const char *const otaProjectName;
 extern const char *const otaBuildCommit;
 extern const char *const otaBuildBranch;
+extern const char *const otaContentHash; // changes whenever any embedded file does

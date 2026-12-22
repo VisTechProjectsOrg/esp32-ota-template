@@ -34,10 +34,10 @@ namespace
     return nullptr;
   }
 
-  // Same build, same bytes: the browser may keep a file and just ask whether it changed.
+  // Same files, same tag: the browser may keep a file and just ask whether it changed.
   String etag()
   {
-    return String("\"") + otaFirmwareVersion + "-" + otaBuildCommit + "\"";
+    return String("\"") + otaContentHash + "\"";
   }
 
   void sendAsset(AsyncWebServerRequest *request, const OtaAsset &a, int code)
