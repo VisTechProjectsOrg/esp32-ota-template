@@ -17,14 +17,14 @@
         return false;
     }
 
-    function showBar(version) {
+    function showBar(message) {
         if (document.getElementById('update-notice-bar')) return;
         const bar = document.createElement('div');
         bar.id = 'update-notice-bar';
         bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;' +
             'padding:8px 16px;background:#1e40af;color:#fff;font-weight:600;animation:update-notice-in .3s ease';
         const text = document.createElement('span');
-        text.textContent = 'Firmware ' + version + ' is available.';
+        text.textContent = message;
         const link = document.createElement('a');
         link.href = '/update_firmware';
         link.textContent = 'Update';
@@ -43,8 +43,9 @@
             fetch('/get_config', { cache: 'no-store' }).then((r) => r.json()),
             fetch(OTA_CONFIG.GITHUB_BASE_URL + OTA_CONFIG.VERSION_JSON, { cache: 'no-store' }).then((r) => r.json()),
         ]).then(([device, latest]) => {
-            if (isNewer(latest.firmware, device.version_firmware)) showBar(latest.firmware);
-            else if (isNewer(latest.spiffs, device.version_spiffs)) showBar(latest.spiffs);
+            // Firmware first; once it is current, the SPIFFS files can still be behind.
+            if (isNewer(latest.firmware, device.version_firmware)) showBar('Firmware ' + latest.firmware + ' is available.');
+            else if (isNewer(latest.spiffs, device.version_spiffs)) showBar('New web files (' + latest.spiffs + ') are available.');
         }).catch(() => { }); // offline: try again next hour
     }
 
