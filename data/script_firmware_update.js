@@ -1,5 +1,6 @@
 // ESP32 OTA Firmware Update Script
 let uploadInProgress = false;
+let latestRelease = null; // GitHub's version.json, once fetched
 
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('.container').forEach(el => el.classList.add('fade-in'));
@@ -80,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (xhr.status === 200 && xhr.responseText === "OK") {
                 progressBar.style.width = "100%";
-                waitForRestart();
+                waitForRestart(isSPIFFS);
             } else {
                 statusText.textContent = "OTA update failed. Please try again.";
                 progressBar.style.width = "0%";
@@ -152,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // The board restarts about 3 s after it accepts an update. Wait it out, then ask every
     // 2 s until it answers again, and say so once it does.
-    function waitForRestart() {
+    function waitForRestart(wasSPIFFS) {
         showModal("waiting", "Restarting the device...", "This usually takes 5 to 10 seconds.");
         const started = Date.now();
         const nav = [{ label: "Home page", href: "/", primary: true }, { label: "Back to updates", href: "/update_firmware" }];
@@ -163,6 +164,14 @@ document.addEventListener("DOMContentLoaded", () => {
             fetch("/get_config", { cache: "no-store", signal: ctl.signal })
                 .then((r) => (r.ok ? r.json() : Promise.reject()))
                 .then((c) => {
+                    // Firmware first, then SPIFFS: if that is still behind, go straight on.
+                    if (!wasSPIFFS && latestRelease && c.version_spiffs !== latestRelease.spiffs) {
+                        showModal("success", "Firmware updated",
+                            "Next, SPIFFS (" + latestRelease.spiffs + "). Taking you back to the update page...",
+                            [{ label: "Update SPIFFS", href: "/update_firmware", primary: true }]);
+                        setTimeout(() => { location.href = "/update_firmware"; }, 2500);
+                        return;
+                    }
                     showModal("success", "Update successful",
                         "The device is back, running firmware " + c.version_firmware + " with SPIFFS " + c.version_spiffs + ".", nav);
                 })
@@ -190,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
             fetch(OTA_CONFIG.GITHUB_BASE_URL + OTA_CONFIG.VERSION_JSON)
                 .then(res => res.json())
                 .then(github => {
+                    latestRelease = github;
                     const githubFirmware = github.firmware || "0.0";
                     const githubSPIFFS = github.spiffs || "0.0";
                     const firmwareNeedsUpdate = currentFirmware !== githubFirmware;
