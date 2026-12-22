@@ -167,9 +167,16 @@ document.addEventListener('DOMContentLoaded', () => {
             board = v;
             logVersionBanner(v);
             $('versionInfo').textContent = 'Running firmware ' + v.firmware + (v.firmware === 'dev' ? ' (a local build)' : '') + '.';
-            return fetch(releaseUrl('version.json'), { cache: 'no-store' }).then((r) => r.json());
+            return fetch(releaseUrl('version.json'), { cache: 'no-store' }).then((r) => {
+                if (r.status === 404) return null; // the project has not published a release yet
+                return r.ok ? r.json() : Promise.reject(new Error('GitHub answered ' + r.status));
+            });
         })
         .then((g) => {
+            if (!g) {
+                updateBtn.textContent = 'No release published yet';
+                return;
+            }
             latest = g;
             if (isNewer(g.firmware, board.firmware)) {
                 updateBtn.textContent = 'Update to ' + g.firmware;

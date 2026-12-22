@@ -21,7 +21,7 @@ A PlatformIO library for ESP32 projects on ESPAsyncWebServer. Add it to `lib_dep
 lib_deps =
     ESP32Async/AsyncTCP@3.3.2
     ESP32Async/ESPAsyncWebServer@3.6.0
-    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.0.0
+    https://github.com/VisTechProjectsOrg/esp32-ota-template.git#v1.0.1
 
 ; Your web pages, built into the firmware and served from the root (web/index.html -> /index.html).
 custom_ota_web_dir = web
